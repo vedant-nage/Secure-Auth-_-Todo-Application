@@ -7,7 +7,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import errorHandler from "./middleware/errorMiddleware.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-
+import taskRoutes from "./routes/taskRoutes.js";
 
 
 dotenv.config();
@@ -16,14 +16,18 @@ const app = express();
 app.use(express.json());
 
 console.log("MONGO:", process.env.MONGO_URL);
-
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
 app.use(cookieParser());
 
-app.use("/api/user", userRoutes);
-app.use("/api/auth", authRoutes);
-app.use("/api/admin", adminRoutes);
-app.use(errorHandler);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/tasks", taskRoutes);
+app.use("/api/v1/user", userRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
+app.use(errorHandler);
 mongoose.connect(process.env.MONGO_URL)
   .then(() => console.log("MongoDB Connected"))
   .catch(err => console.log("Mongo Error:", err));
